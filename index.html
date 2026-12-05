@@ -161,10 +161,11 @@ dialog::backdrop{background:#0009}
 details.card summary::-webkit-details-marker{display:none}
 .cr{display:inline-block;font-weight:600;letter-spacing:.02em;background:linear-gradient(100deg,var(--mut) 0 38%,var(--acc) 46%,var(--kraft) 50%,var(--mut) 58% 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3.6s linear infinite}
 .cr.dk{background-image:linear-gradient(100deg,#a59d93 0 38%,#fff 46%,#ff4d1a 50%,#a59d93 58% 100%)}
-.cr .c{display:inline-block;-webkit-text-fill-color:var(--acc);color:var(--acc);animation:flip 5s ease-in-out infinite}
+.crw .cr{display:inline;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.crw .c{display:inline-block;font-weight:700;color:var(--acc);animation:flip 5s ease-in-out infinite}
 @keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
 @keyframes flip{0%,70%{transform:none}85%{transform:rotateY(360deg) scale(1.3)}100%{transform:none}}
-@media(prefers-reduced-motion:reduce){.cr,.cr .c{animation:none}}
+@media(prefers-reduced-motion:reduce){.cr,.crw .c{animation:none}}
 .tm{display:flex;align-items:center;gap:14px;background:#1f1d1a;border:1.5px solid #2e2b27;border-radius:14px;padding:10px 14px}
 .tm b{font-family:Manrope,system-ui,sans-serif;font-size:clamp(46px,14vw,64px);font-variant-numeric:tabular-nums;line-height:1;color:#4cc07e;min-width:4.4ch;text-shadow:0 0 18px #4cc07e44}
 .tm.idle b{color:#6d665e;text-shadow:none}.tm.warn b{color:#ffb020;text-shadow:0 0 18px #ffb02044}
@@ -358,7 +359,7 @@ dialog{border-radius:22px;background:var(--card);border:1px solid var(--line)}
     <h1>Faltas y Pedidos</h1>
     <p>Toma de stock por proveedor · pedidos · etiquetas</p>
     <div class="pb"><i></i></div>
-    <small><span class="cr dk"><span class="c">©</span> 2026 Desarrollado por Silva Jonás · Todos los derechos reservados</span></small>
+    <small><span class="crw"><span class="c">©</span> <span class="cr dk">2026 Desarrollado por Silva Jonás · Todos los derechos reservados</span></span></small>
   </div>
 </div>
 <header>
@@ -373,7 +374,7 @@ dialog{border-radius:22px;background:var(--card);border:1px solid var(--line)}
     <label class="f">PIN<input id="lPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="font-size:26px;letter-spacing:.5em;text-align:center"></label>
     <button class="pri">Entrar</button>
     <p class="mut" id="lMsg" style="margin:0"></p>
-    <small style="text-align:center"><span class="cr"><span class="c">©</span> 2026 Desarrollado por Silva Jonás</span></small>
+    <small style="text-align:center"><span class="crw"><span class="c">©</span> <span class="cr">2026 Desarrollado por Silva Jonás</span></span></small>
   </form>
 </div>
 
@@ -460,7 +461,7 @@ dialog{border-radius:22px;background:var(--card);border:1px solid var(--line)}
       <div id="hlist" class="list"></div>
     </div>
   </section>
-  <footer class="mut" style="text-align:center;font-size:13px;padding:24px 0 8px"><span class="cr"><span class="c">©</span> 2026 Desarrollado por Silva Jonás</span></footer>
+  <footer class="mut" style="text-align:center;font-size:13px;padding:24px 0 8px"><span class="crw"><span class="c">©</span> <span class="cr">2026 Desarrollado por Silva Jonás</span></span></footer>
 </main>
 
 <div class="endbar hide" id="endbar"><button class="js-reset pri">Terminar toma y enviarla</button></div>
@@ -490,7 +491,7 @@ dialog{border-radius:22px;background:var(--card);border:1px solid var(--line)}
   <div class="rec" id="dnR"></div>
   <div class="dnpb"><i></i></div>
   <button type="button" id="dnOk" class="pri" style="width:100%" disabled>Empezar nueva toma</button>
-  <small><span class="cr dk"><span class="c">©</span> 2026 Desarrollado por Silva Jonás · Todos los derechos reservados</span></small>
+  <small><span class="crw"><span class="c">©</span> <span class="cr dk">2026 Desarrollado por Silva Jonás · Todos los derechos reservados</span></span></small>
 </div></div>
 <div id="inst" class="hide" role="dialog" aria-label="Instalar la app"><div class="sh">
   <svg viewBox="0 0 170 200" aria-hidden="true">
@@ -505,7 +506,7 @@ dialog{border-radius:22px;background:var(--card);border:1px solid var(--line)}
   <button type="button" id="instGo" class="pri">Instalar en este dispositivo</button>
   <button type="button" id="instCopy" class="hide" style="background:#2e2b27;border-color:#3a3530;color:#fff">Copiar el enlace de la app</button>
   <div class="row"><button type="button" id="instNo" style="background:none;border-color:#3a3530;color:#cbbfae">Ahora no</button><button type="button" id="instDone" style="background:none;border-color:#3a3530;color:#cbbfae">Ya la instalé</button></div>
-  <small style="text-align:center"><span class="cr dk"><span class="c">©</span> 2026 Desarrollado por Silva Jonás</span></small>
+  <small style="text-align:center"><span class="crw"><span class="c">©</span> <span class="cr dk">2026 Desarrollado por Silva Jonás</span></span></small>
 </div></div>
 <dialog id="ask"><div class="dlg"><h3 id="askT"></h3><p class="mut" id="askP" style="margin:0"></p><div class="row"><button id="askNo">Cancelar</button><button id="askYes" class="pri">Confirmar</button></div></div></dialog>
 
