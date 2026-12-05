@@ -4,7 +4,7 @@
 // - Supabase nunca se guarda en caché: los datos siempre van en vivo.
 const CACHE = 'fyp-v1';
 const CORE = ['./', './index.html', './config.js', './manifest.json',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+  './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const LIBS = [
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
   'https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js',

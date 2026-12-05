@@ -10,7 +10,7 @@ App instalable (PWA) para tomar stock por proveedor con lector de código de bar
 |---|---|
 | `index.html` | La app completa |
 | `config.js` | Tus datos de Supabase (lo único que editás) |
-| `manifest.json`, `sw.js`, `icons/` | Lo que la hace instalable y le permite abrir sin internet |
+| `manifest.json`, `sw.js`, `icon-*.png`, `apple-touch-icon.png` | Lo que la hace instalable y le permite abrir sin internet |
 | `supabase.sql` | Crea la tabla de la app en tu proyecto existente |
 | `datos-iniciales.sql` | Carga tus usuarios (Agustina, Iván, Mauro) y sucursales |
 
@@ -39,7 +39,7 @@ window.FYP_CONFIG = {
 ## 3. GitHub Pages
 
 1. Creá un repositorio nuevo (por ejemplo `faltas-y-pedidos`).
-2. Subí **todos** los archivos, incluida la carpeta `icons`.
+2. Subí **todos** los archivos (Add file → Upload files). El archivo del despertador se crea aparte: Add file → Create new file, nombre `.github/workflows/mantener-activo.yml`, pegás su contenido y guardás.
 3. **Settings → Pages → Build and deployment**: Source *Deploy from a branch*, Branch `main` / `(root)` → **Save**.
 4. En 1 o 2 minutos queda en `https://TU-USUARIO.github.io/faltas-y-pedidos/`.
 
