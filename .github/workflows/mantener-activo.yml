@@ -1,0 +1,22 @@
+# Mantiene despierto el proyecto de Supabase (plan gratis) aunque pasen
+# muchos días sin tomar stock: cada 3 días hace una consulta a la base.
+# Toma la URL y la clave pública de config.js, no hay que configurar nada más.
+name: Mantener Supabase activo
+
+on:
+  schedule:
+    - cron: '17 12 */3 * *'   # cada 3 días, 9:17 de Argentina
+  workflow_dispatch:           # botón "Run workflow" para probarlo a mano
+
+jobs:
+  consulta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Consultar la base de Faltas y Pedidos
+        run: |
+          read_cfg () { node -e "global.window={};eval(require('fs').readFileSync('config.js','utf8'));console.log(window.FYP_CONFIG['$1'])"; }
+          URL=$(read_cfg supabaseUrl)
+          KEY=$(read_cfg supabaseKey)
+          curl -sSf "$URL/rest/v1/fyp_docs?select=id&limit=1" -H "apikey: $KEY" -o /dev/null
+          echo "Supabase respondió OK: el proyecto sigue activo."
