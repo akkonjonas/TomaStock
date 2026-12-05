@@ -3,6 +3,6 @@
 //  - supabaseUrl: la "Project URL"
 //  - supabaseKey: la clave pública "anon" (o "publishable"). NUNCA pongas la "service_role" / "secret".
 window.FYP_CONFIG = {
-  supabaseUrl: 'https://TU-PROYECTO.supabase.co',
-  supabaseKey: 'PEGAR-ACA-LA-CLAVE-ANON'
+  supabaseUrl: 'https://prnrrnythbhbqdwdbaim.supabase.co',
+  supabaseKey: 'sb_publishable_Q9InQTf_8X8h-cVC_Z3Ykw_Z6mTWy4m'
 };
