@@ -6,6 +6,20 @@
 <title>Faltas y Pedidos</title>
 <meta name="theme-color" content="#1b1a18">
 <meta name="description" content="Toma de stock por proveedor, pedidos y etiquetas para sucursales.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Faltas y Pedidos">
+<meta property="og:title" content="Faltas y Pedidos">
+<meta property="og:description" content="Toma de stock con lector, pedidos a proveedores y etiquetas · La Falda y Buscapies">
+<meta property="og:url" content="https://akkonjonas.github.io/TomaStock/">
+<meta property="og:image" content="https://akkonjonas.github.io/TomaStock/og-image.jpg">
+<meta property="og:image:secure_url" content="https://akkonjonas.github.io/TomaStock/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Faltas y Pedidos: caja de zapatos con código de barras">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://akkonjonas.github.io/TomaStock/og-image.jpg">
+<link rel="canonical" href="https://akkonjonas.github.io/TomaStock/">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -56,8 +70,12 @@ nav{position:fixed;inset:auto 0 0 0;display:flex;background:var(--bg);border-top
 nav button{flex:1 1 0;border:0;border-radius:0;background:none;min-height:62px;flex-direction:column;gap:2px;font-size:14px;color:var(--mut)}
 nav button b{font-family:"Archivo Narrow";font-size:18px}
 nav button[aria-current=true]{color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
-.viewer{position:relative;background:#0f0e0d;color:#f1ede7;border-radius:16px;overflow:hidden;display:grid;gap:12px;padding:18px;cursor:text}
-.viewer svg{width:min(320px,80%);height:auto;justify-self:center}
+.viewer{position:relative;background:#0f0e0d;color:#f1ede7;border-radius:16px;overflow:hidden;display:grid;gap:8px;padding:12px 14px;cursor:text}
+.viewer svg{width:min(200px,55%);height:auto;justify-self:center}
+.kraft.provbox{display:grid;gap:4px;padding:8px 10px}
+.pv{display:grid;grid-template-columns:5.6em minmax(0,1fr);align-items:center;gap:6px;font-size:13px;font-weight:700;color:#1b1a18}
+.pv select{min-height:40px;padding:4px 10px;background:#fff;color:#1b1a18;font-weight:700;font-size:16px}
+#sinfo{font-size:12px;line-height:1.3;color:#1b1a18}
 .viewer.flash{animation:fl .6s}@keyframes fl{0%,60%{box-shadow:inset 0 0 0 6px var(--acc)}}
 .viewer.idle svg{opacity:.35}.viewer.idle .laser{animation:none;opacity:0}
 .stat{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px}
@@ -276,10 +294,10 @@ details.card summary::-webkit-details-marker{display:none}
 <main>
   <!-- ESCANEAR -->
   <section id="t-scan" class="list">
-    <div class="kraft" style="display:grid;gap:6px">
-      <label class="f hide" id="ssucW" style="color:#1b1a18">Sucursal de esta toma<select id="ssuc" style="background:#fff;color:#1b1a18;font-weight:700"></select></label>
-      <label class="f" style="color:#1b1a18">Proveedor de esta toma<select id="sprov" style="background:#fff;color:#1b1a18;font-weight:700"></select></label>
-      <span id="sinfo" style="font-size:14px"></span>
+    <div class="kraft provbox">
+      <label class="pv hide" id="ssucW"><span>Sucursal</span><select id="ssuc"></select></label>
+      <label class="pv"><span>Proveedor</span><select id="sprov"></select></label>
+      <span id="sinfo"></span>
     </div>
     <div class="viewer idle" id="viewer">
       <div class="stat"><span class="dot"></span><span id="lstat">Tocá acá para activar el lector</span></div>
@@ -348,6 +366,7 @@ details.card summary::-webkit-details-marker{display:none}
         <label class="chk"><input type="checkbox" id="uTomar" checked> Puede tomar stock</label>
         <button class="pri">Crear usuario</button>
       </form>
+      <div id="admCard"></div>
       <div id="ulist" class="list"></div>
     </div>
     <div id="a-hist" class="list hide">
@@ -368,6 +387,7 @@ details.card summary::-webkit-details-marker{display:none}
 
 <dialog id="dlg"><form class="dlg" id="artForm" method="dialog"></form></dialog>
 <dialog id="pin"><form class="dlg" id="pinF"><h3>Admin</h3><p class="mut" style="margin:0">Ingresá el PIN de administrador.</p><input id="pinI" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="font-size:28px;letter-spacing:.5em;text-align:center"><div class="row"><button type="button" id="pinNo">Cancelar</button><button class="pri">Entrar</button></div></form></dialog>
+<dialog id="txtD"><form class="dlg" id="txtF"><h3 id="txtT"></h3><input id="txtI" autocomplete="off" maxlength="40"><div class="row"><button type="button" id="txtNo">Cancelar</button><button class="pri">Guardar</button></div></form></dialog>
 <dialog id="upd"><form class="dlg" id="updF"><h3 id="updT"></h3><input id="updI" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="font-size:28px;letter-spacing:.5em;text-align:center"><div class="row"><button type="button" id="updNo">Cancelar</button><button class="pri">Guardar</button></div></form></dialog>
 <div id="done" class="hide" role="dialog" aria-label="Toma enviada"><div class="dn" id="dnBoxWrap">
   <svg viewBox="0 0 320 130" aria-hidden="true">
@@ -416,6 +436,9 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const COL={g:'articulos',c:'conteo',p:'proveedores',cfg:'ajustes',u:'usuarios',h:'historial'};
 const S={g:{},c:{},p:{},cfg:{},u:{},h:{}};
 const ADMIN_PIN='2011';
+const admCfg=()=>(S.cfg&&S.cfg.general)||{};
+const adminName=()=>admCfg().adminNombre||'Jonás';
+const adminOk=p=>admCfg().adminPin?hpin(p)===admCfg().adminPin:p===ADMIN_PIN;
 const hpin=p=>{let h=2166136261;for(const ch of 'fyp-sal:'+p){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0).toString(16)};
 const today=()=>new Date().toLocaleDateString('es-AR');
 let me=null,uReady=false,atab='panel';try{const x=JSON.parse(localStorage.getItem('fyp-ses')||'null');if(x&&x.day===today())me=x.me}catch(e){}
@@ -552,7 +575,7 @@ function onCode(raw,src){
 /* lector de códigos: siempre es la entrada por defecto */
 const codeIn=$('#code'),viewer=$('#viewer');
 const isField=el=>el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)&&el!==codeIn;
-const dlgOpen=()=>$('#dlg').open||$('#ask').open||$('#pin').open||$('#upd').open||!$('#done').classList.contains('hide')||!$('#inst').classList.contains('hide')||!$('#login').classList.contains('hide');
+const dlgOpen=()=>$('#dlg').open||$('#ask').open||$('#pin').open||$('#upd').open||$('#txtD').open||!$('#done').classList.contains('hide')||!$('#inst').classList.contains('hide')||!$('#login').classList.contains('hide');
 function lstat(){const on=!!tomaProv&&document.activeElement===codeIn&&document.hasFocus();viewer.classList.toggle('idle',!on);$('#lstat').textContent=!tomaProv?'Elegí el proveedor para empezar':on?'Lector listo: solo cuenta '+tomaProv:'Tocá acá para activar el lector'}
 function flash(){viewer.classList.remove('flash');void viewer.offsetWidth;viewer.classList.add('flash')}
 function focusScan(){if(!me||tab!=='scan'||dlgOpen())return;if(isField(document.activeElement))return;try{codeIn.focus({preventScroll:true})}catch(e){}lstat()}
@@ -582,7 +605,7 @@ function render(){
   reindex();
   if(me&&!me.admin&&uReady&&!(S.u[me.id]&&S.u[me.id].activo!==false))logout();
   renderLogin();applyAccess();
-  const hl=$('#hello');hl.classList.toggle('hide',!me);if(me){const nm=me.admin?'Jonás':me.nombre.split(' ')[0];if(hl.dataset.n!==nm){hl.dataset.n=nm;hl.innerHTML=`Hola, <b>${esc(nm)}</b> 👋`;hl.classList.remove('pop');void hl.offsetWidth;hl.classList.add('pop')}}else hl.dataset.n='';
+  const hl=$('#hello');hl.classList.toggle('hide',!me);if(me){const nm=(me.admin?adminName():me.nombre).split(' ')[0];if(hl.dataset.n!==nm){hl.dataset.n=nm;hl.innerHTML=`Hola, <b>${esc(nm)}</b> 👋`;hl.classList.remove('pop');void hl.offsetWidth;hl.classList.add('pop')}}else hl.dataset.n='';
   $('#hsum').textContent=isRrhh()?'RRHH · estadísticas por empleado':(me?(me.admin?'Administrador':mySuc())+' · ':'')+(tomaProv?`Toma de ${tomaProv}: ${pairs()} ${pairs()===1?'par contado':'pares contados'}`:'Elegí un proveedor para tomar stock');
   renderScan();showTimer();
   if(tab==='admin')renderAdmin();
@@ -940,7 +963,7 @@ $('#tpl').addEventListener('click',async()=>{
 let unlocked=false,pinCb=null;
 function needPin(cb){pinCb=cb;$('#pinI').value='';$('#pin').showModal();$('#pinI').focus()}
 $('#pinF').addEventListener('submit',e=>{e.preventDefault();
-  if($('#pinI').value==='2011'){unlocked=true;$('#pin').close();const cb=pinCb;pinCb=null;cb&&cb()}
+  if(adminOk($('#pinI').value)){unlocked=true;$('#pin').close();const cb=pinCb;pinCb=null;cb&&cb()}
   else{beep(false);$('#pinI').value='';toast('PIN incorrecto')}});
 $('#pinNo').addEventListener('click',()=>{pinCb=null;$('#pin').close()});
 $('#pin').addEventListener('close',()=>setTimeout(focusScan,50));
@@ -955,7 +978,7 @@ function renderLogin(){
   if(me)return;
   const sel=$('#lUser'),cur=sel.value;
   const us=Object.entries(S.u).filter(([,u])=>u.activo!==false).sort((a,b)=>String(a[1].nombre).localeCompare(String(b[1].nombre)));
-  sel.innerHTML=us.map(([id,u])=>`<option value="${esc(id)}">${esc(u.nombre)}</option>`).join('')+'<option value="admin">Administrador</option>';
+  sel.innerHTML=us.map(([id,u])=>`<option value="${esc(id)}">${esc(u.nombre)}</option>`).join('')+`<option value="admin">Administrador · ${esc(adminName())}</option>`;
   if([...sel.options].some(o=>o.value===cur))sel.value=cur;
   $('#lMsg').textContent=us.length?'':
     stNow==='cfg'?'⚠ La app no está conectada a Supabase: completá config.js con tu Project URL y tu clave pública y volvé a subirlo a GitHub.'
@@ -973,7 +996,7 @@ function applyAccess(){
 $('#loginF').addEventListener('submit',e=>{
   e.preventDefault();const id=$('#lUser').value,p=$('#lPin').value;$('#lPin').value='';
   let m=null;
-  if(id==='admin'){if(p===ADMIN_PIN)m={id:'admin',nombre:'Administrador',admin:true}}
+  if(id==='admin'){if(adminOk(p))m={id:'admin',nombre:adminName(),admin:true}}
   else{const u=S.u[id];if(u&&u.activo!==false&&u.pin===hpin(p))m={id,nombre:u.nombre}}
   if(!m){beep(false);toast('PIN incorrecto');return}
   me=m;unlocked=!!m.admin;setTimeout(()=>trackMe(),0);try{localStorage.setItem('fyp-ses',JSON.stringify({day:today(),me}))}catch(x){}
@@ -984,6 +1007,15 @@ $('#logout').addEventListener('click',()=>{logout();render();$('#lPin').focus()}
 function askPin(t){return new Promise(res=>{$('#updT').textContent=t;$('#updI').value='';const d=$('#upd');d.showModal();$('#updI').focus();
   $('#updF').onsubmit=e=>{e.preventDefault();const v=$('#updI').value;if(!/^\d{4}$/.test(v)){toast('Tienen que ser 4 números');return}d.close();res(v)};
   $('#updNo').onclick=()=>{d.close();res(null)}})}
+function askText(t,v){return new Promise(res=>{$('#txtT').textContent=t;$('#txtI').value=v||'';const d=$('#txtD');d.showModal();$('#txtI').focus();
+  $('#txtF').onsubmit=e=>{e.preventDefault();const x=$('#txtI').value.trim();if(!x){toast('Escribí un nombre');return}d.close();res(x)};
+  $('#txtNo').onclick=()=>{d.close();res(null)}})}
+$('#admCard').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-aa]');if(!b)return;const g=admCfg();
+  if(b.dataset.aa==='ver'){const el=$('#apv'),on=el.textContent==='••••';el.textContent=on?(g.adminPinv||ADMIN_PIN):'••••';b.textContent=on?'Ocultar':'Ver PIN'}
+  if(b.dataset.aa==='nom'){const n=await askText('Nombre del administrador',adminName());if(n){put('cfg','general',{...g,adminNombre:n});if(me&&me.admin){me.nombre=n;try{localStorage.setItem('fyp-ses',JSON.stringify({day:today(),me}))}catch(x){}}toast('Nombre actualizado');render()}}
+  if(b.dataset.aa==='pin'){const p=await askPin('Nuevo PIN del administrador');if(p){if(Object.values(S.u).some(u=>u.pin===hpin(p))){toast('Ese PIN ya lo usa un empleado: elegí otro');return}put('cfg','general',{...g,adminPin:hpin(p),adminPinv:p});toast('PIN de administrador cambiado: '+p);render()}}
+});
 function renderSuc(){
   if(!$('#sucList').contains(document.activeElement))$('#sucList').innerHTML=sucursales().map(x=>`<div class="row" style="flex-wrap:nowrap"><input value="${esc(x)}" data-suc><button type="button" data-sdel style="flex:0 0 auto" aria-label="Quitar">×</button></div>`).join('');
   const us=$('#uSuc'),cur=us.value;us.innerHTML=sucursales().map(x=>`<option>${esc(x)}</option>`).join('')+'<option value="*">Todas las sucursales</option>';if(cur&&[...us.options].some(o=>o.value===cur))us.value=cur;
@@ -991,8 +1023,12 @@ function renderSuc(){
 $('#sucAdd').addEventListener('click',()=>{$('#sucList').insertAdjacentHTML('beforeend','<div class="row" style="flex-wrap:nowrap"><input value="" placeholder="Nombre de la sucursal" data-suc><button type="button" data-sdel style="flex:0 0 auto" aria-label="Quitar">×</button></div>');$('#sucList').lastElementChild.querySelector('input').focus()});
 $('#sucList').addEventListener('click',e=>{if(e.target.closest('[data-sdel]'))e.target.closest('.row').remove()});
 $('#sucSave').addEventListener('click',()=>{const l=[...new Set([...document.querySelectorAll('#sucList [data-suc]')].map(i=>i.value.trim()).filter(Boolean))];if(!l.length){toast('Tiene que haber al menos una sucursal');return}put('cfg','general',{...(S.cfg.general||{}),sucursales:l});document.activeElement.blur();toast('Sucursales guardadas');render()});
+function admCardHTML(){return `<div class="card" style="border:2px solid var(--ink)"><div class="row" style="align-items:center"><h3 style="flex:1 1 auto">${esc(adminName())} <span class="tag">Administrador</span></h3></div>
+    <div class="row" style="align-items:center;flex-wrap:nowrap"><span style="flex:1 1 auto">PIN: <b id="apv" style="font-family:'Archivo Narrow';font-size:22px;letter-spacing:.2em">••••</b></span><button type="button" data-aa="ver" style="flex:0 0 auto">Ver PIN</button></div>
+    <div class="row"><button type="button" data-aa="nom">Cambiar nombre</button><button type="button" data-aa="pin">Cambiar PIN</button></div></div>`}
 function renderUsers(){
   renderSuc();
+  $('#admCard').innerHTML=admCardHTML();
   const us=Object.entries(S.u).sort((a,b)=>String(a[1].nombre).localeCompare(String(b[1].nombre)));
   $('#ulist').innerHTML=us.length?us.map(([id,u])=>`<div class="card" data-uid="${esc(id)}">
     <div class="row" style="align-items:center"><h3 style="flex:1 1 auto">${esc(u.nombre)}${u.rol==='rrhh'?' <span class="tag">RRHH</span>':''}</h3><span class="tag ${u.activo===false?'bad':'good'}" style="flex:none">${u.activo===false?'Bloqueado':'Activo'}</span></div>
@@ -1017,7 +1053,7 @@ $('#uForm').addEventListener('submit',e=>{
   e.preventDefault();const n=$('#uName').value.trim(),p=$('#uPin').value.trim();
   if(!n){toast('Falta el nombre');return}
   if(!/^\d{4}$/.test(p)){toast('El PIN tiene que ser de 4 números');return}
-  if(p===ADMIN_PIN){toast('Ese PIN es el del administrador: elegí otro');return}
+  if(adminOk(p)){toast('Ese PIN es el del administrador: elegí otro');return}
   if(Object.values(S.u).some(u=>norm(u.nombre)===norm(n))){toast('Ya hay un usuario con ese nombre');return}
   put('u','u'+Date.now().toString(36),{nombre:n,pin:hpin(p),pinv:p,tomar:$('#uTomar').checked,sucursal:$('#uSuc').value,rol:$('#uRol').value,activo:true,creado:Date.now()});
   e.target.reset();$('#uTomar').checked=true;toast(`Usuario ${n} creado`);render();
@@ -1026,7 +1062,7 @@ $('#uForm').addEventListener('submit',e=>{
 /* ---------- historial ---------- */
 function record(tipo,prov,items,extra){
   const pares=items.reduce((s,x)=>s+x.t.reduce((a,[,q])=>a+(+q||0),0),0);
-  put('h','h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),{tipo,t:Date.now(),prov:prov||'Todos',usuario:me?me.nombre:'',uid:me?me.id:'',pares,items,...(extra||{})});
+  put('h','h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),{tipo,t:Date.now(),prov:prov||'Todos',usuario:me?(me.admin?adminName():me.nombre):'',uid:me?me.id:'',pares,items,...(extra||{})});
   for(const [id] of Object.entries(S.h).sort((a,b)=>b[1].t-a[1].t).slice(1500))put('h',id,null);
   return pares;
 }
