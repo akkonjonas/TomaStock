@@ -43,7 +43,14 @@ label.f{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:600}
 header{background:var(--char);color:#fff;padding:14px max(4vw,16px) 16px;display:flex;align-items:center;gap:12px;justify-content:space-between}
 header h1{font-size:26px}
 header small{display:block;color:#cbbfae;font-size:13px}
-.pill{font-size:12px;padding:4px 10px;border-radius:12px;background:#2e2b27;color:#e8dfd2;max-width:42%;text-align:center;line-height:1.3;flex:none}
+.hello{font-size:16px;color:#e8dfd2;margin-bottom:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hello b{background:var(--acc);color:#fff;padding:2px 10px;border-radius:99px;font-family:"Archivo Narrow";font-size:19px;letter-spacing:.01em}
+.hello.pop b{animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+.pill{font-size:12px;padding:5px 10px;border-radius:12px;background:#2e2b27;color:#e8dfd2;line-height:1.3;flex:none;display:inline-flex;align-items:center;gap:7px;text-align:left;cursor:default}
+.sdot{width:11px;height:11px;border-radius:50%;flex:none;background:#8a8178}
+.sdot.g{background:#4cc07e;box-shadow:0 0 0 0 #4cc07e88;animation:live 2s infinite}.sdot.a{background:#ffb020}.sdot.r{background:#ff4d1a;animation:blink 1s steps(2) infinite}
+@keyframes live{0%{box-shadow:0 0 0 0 #4cc07e88}70%{box-shadow:0 0 0 7px #4cc07e00}100%{box-shadow:0 0 0 0 #4cc07e00}}
+.who{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.who:first-of-type{border-top:0}
 main{padding:16px max(4vw,16px) 190px;max-width:760px;margin:0 auto;display:grid;gap:16px}
 nav{position:fixed;inset:auto 0 0 0;display:flex;background:var(--bg);border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav button{flex:1 1 0;border:0;border-radius:0;background:none;min-height:62px;flex-direction:column;gap:2px;font-size:14px;color:var(--mut)}
@@ -227,6 +234,7 @@ details.card summary::-webkit-details-marker{display:none}
 @media(prefers-reduced-motion:reduce){#inst .sh,.ico,.ring{animation:none}}
 @media(max-width:600px){.label{grid-template-columns:minmax(0,1fr) 92px}.label .art{font-size:24px}.label .talle b{font-size:42px}.trow{grid-template-columns:52px minmax(0,1fr) 52px 52px 36px}}
 </style>
+<script>try{const t=localStorage.getItem('fyp-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
 <div id="splash" aria-label="Faltas y Pedidos, cargando">
@@ -250,8 +258,8 @@ details.card summary::-webkit-details-marker{display:none}
   </div>
 </div>
 <header>
-  <div><h1>Faltas y Pedidos</h1><small id="hsum">Toma de stock</small></div>
-  <div style="display:grid;gap:6px;justify-items:end;flex:none;max-width:46%"><span class="pill" id="status" style="max-width:100%">Conectando…</span><button id="logout" class="hide" style="min-height:32px;padding:0 12px;font-size:13px;background:#2e2b27;border-color:#3a3530;color:#fff">Salir</button></div>
+  <div><div id="hello" class="hello hide"></div><h1>Faltas y Pedidos</h1><small id="hsum">Toma de stock</small></div>
+  <div style="display:grid;gap:6px;justify-items:end;flex:none;max-width:46%"><span class="pill" id="status" style="max-width:100%">Conectando…</span><div style="display:flex;gap:6px"><button id="theme" type="button" aria-label="Cambiar modo claro u oscuro" style="min-height:32px;padding:0 10px;font-size:13px;background:#2e2b27;border-color:#3a3530;color:#fff">☾ Oscuro</button><button id="logout" class="hide" style="min-height:32px;padding:0 12px;font-size:13px;background:#2e2b27;border-color:#3a3530;color:#fff">Salir</button></div></div>
 </header>
 <div id="login">
   <form class="lg" id="loginF">
@@ -447,8 +455,11 @@ async function work(){
 }
 function flushRetry(){if(!db||!retryQ.size||running)return;for(const [k,v] of retryQ)if(!pend.has(k))pend.set(k,v);work()}
 setInterval(flushRetry,15000);window.addEventListener('online',flushRetry);
-function setStatus(s){$('#status').textContent={local:'Guardado en este celular',cfg:'Falta configurar Supabase',sync:'Conectando…',cloud:'Guardado en la nube',slow:'Sin conexión: trabajando con lo último guardado',err:'Error de conexión',pend:`Sin conexión · ${retryQ.size} cambio${retryQ.size===1?'':'s'} por subir`}[s]}
-const TBL='fyp_docs';
+let stNow='sync',onlineN=0;
+function setStatus(st){stNow=st;const M={local:['','Guardado en este celular'],cfg:['r','Falta configurar Supabase'],sync:['a','Conectando…'],cloud:['g','En línea · servicio OK'],slow:['a','Sin internet: trabajando con lo guardado'],err:['r','Servicio con problemas: reintentando'],pend:['a',`Sin conexión · ${retryQ.size} cambio${retryQ.size===1?'':'s'} por subir`]};
+  const [c,t]=M[st]||M.sync;$('#status').innerHTML=`<span class="sdot ${c}"></span><span>${esc(t)}${st==='cloud'&&onlineN>1?` · ${onlineN} conectados`:''}</span>`;$('#status').title=t}
+window.addEventListener('offline',()=>setStatus(retryQ.size?'pend':'slow'));
+const TBL='fyp_docs';let lastErr='';let onlinePeople=[],trackMe=()=>{};
 function supaDB(sb){
   const subs={},rows={};let loaded=false;
   const emit=c=>{const s=subs[c];if(!s)return;const m=rows[c]||new Map();s.cb({docs:[...m].map(([id,d])=>({id,data:()=>d})),metadata:{fromCache:false}})};
@@ -466,8 +477,15 @@ function supaDB(sb){
   sb.channel('fyp-cambios').on('postgres_changes',{event:'*',schema:'public',table:TBL},p=>{
     if(p.eventType==='DELETE'){const o=p.old||{};if(o.col&&rows[o.col]){rows[o.col].delete(o.id);emit(o.col)}return}
     const n=p.new;if(!n||!n.col)return;(rows[n.col]=rows[n.col]||new Map()).set(n.id,n.data);emit(n.col);
-  }).subscribe(st=>{if(st==='SUBSCRIBED'&&loaded)loadAll().catch(()=>{})});
+  }).subscribe(st=>{if(st==='SUBSCRIBED'){if(loaded)loadAll().catch(()=>{})}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')setStatus(navigator.onLine?'err':'slow')});
   const ready=loadAll();
+  async function health(){if(document.hidden)return;if(!navigator.onLine){setStatus(retryQ.size?'pend':'slow');return}
+    try{const {error}=await sb.from(TBL).select('id').limit(1);if(error)throw error;if(stNow!=='cloud'||retryQ.size){flushRetry();setStatus(retryQ.size?'pend':'cloud')}}catch(e){setStatus('err')}}
+  setInterval(health,30000);
+  const pres=sb.channel('fyp-presencia',{config:{presence:{key:'d'+Math.random().toString(36).slice(2)}}});
+  pres.on('presence',{event:'sync'},()=>{const st=pres.presenceState(),M=new Map();for(const k in st){const x=st[k][0];if(x&&x.nombre&&!M.has(x.nombre))M.set(x.nombre,x)}const L=[...M.values()];
+    onlinePeople=L;onlineN=L.length;if(stNow==='cloud')setStatus('cloud');if(tab==='admin'&&atab==='panel')renderPanel()}).subscribe(s=>{if(s==='SUBSCRIBED')trackMe()});
+  trackMe=()=>{try{me?pres.track({nombre:me.nombre,admin:!!me.admin,suc:me.admin?'Casa central':mySuc(),desde:Date.now()}):pres.untrack()}catch(e){}};
   setInterval(()=>{if(navigator.onLine&&!document.hidden)loadAll().catch(()=>{})},120000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&loaded)loadAll().catch(()=>{})});
   return {ready,
@@ -483,7 +501,7 @@ const CFG=window.FYP_CONFIG||{},cloudCfg=!!(CFG.supabaseUrl&&CFG.supabaseKey&&!/
   let d;try{d=supaDB(window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:false}}))}catch(e){setStatus('err');uReady=true;setTimeout(render,0);return}
   db=d;setStatus('sync');
   const timer=setTimeout(()=>setStatus('slow'),10000);
-  d.ready.catch(()=>{clearTimeout(timer);setStatus(navigator.onLine?'err':'slow');uReady=true;render()});
+  d.ready.catch(e=>{lastErr=String((e&&(e.message||e.code))||e||'');clearTimeout(timer);setStatus(navigator.onLine?'err':'slow');uReady=true;render()});
   for(const k in COL){
     db.collection(COL[k]).onSnapshot(snap=>{
       const o={};for(const doc of snap.docs)o[doc.id]=doc.data();
@@ -564,7 +582,8 @@ function render(){
   reindex();
   if(me&&!me.admin&&uReady&&!(S.u[me.id]&&S.u[me.id].activo!==false))logout();
   renderLogin();applyAccess();
-  $('#hsum').textContent=isRrhh()?me.nombre+' · RRHH · estadísticas por empleado':(me?me.nombre+' · '+mySuc()+' · ':'')+(tomaProv?`Toma de ${tomaProv}: ${pairs()} ${pairs()===1?'par contado':'pares contados'}`:'Elegí un proveedor para tomar stock');
+  const hl=$('#hello');hl.classList.toggle('hide',!me);if(me){const nm=me.admin?'Jonás':me.nombre.split(' ')[0];if(hl.dataset.n!==nm){hl.dataset.n=nm;hl.innerHTML=`Hola, <b>${esc(nm)}</b> 👋`;hl.classList.remove('pop');void hl.offsetWidth;hl.classList.add('pop')}}else hl.dataset.n='';
+  $('#hsum').textContent=isRrhh()?'RRHH · estadísticas por empleado':(me?(me.admin?'Administrador':mySuc())+' · ':'')+(tomaProv?`Toma de ${tomaProv}: ${pairs()} ${pairs()===1?'par contado':'pares contados'}`:'Elegí un proveedor para tomar stock');
   renderScan();showTimer();
   if(tab==='admin')renderAdmin();
   if(tab==='stats')renderStats();
@@ -930,7 +949,7 @@ $('#pin').addEventListener('close',()=>setTimeout(focusScan,50));
 const isAdmin=()=>!!(me&&me.admin)||unlocked;
 const isRrhh=()=>!!(me&&!me.admin&&S.u[me.id]&&S.u[me.id].rol==='rrhh');
 function can(k){if(!me)return false;if(me.admin)return true;const u=S.u[me.id];if(!u||u.activo===false)return false;if(u.rol==='rrhh')return k==='stats';return k==='tomar'?u.tomar!==false:false}
-function logout(){me=null;unlocked=false;tab='scan';document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-current',x.dataset.t==='scan'));for(const t of ['scan','ped','stats','admin'])$('#t-'+t).classList.toggle('hide',t!=='scan');try{localStorage.removeItem('fyp-ses')}catch(x){}}
+function logout(){me=null;unlocked=false;setTimeout(()=>trackMe(),0);tab='scan';document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-current',x.dataset.t==='scan'));for(const t of ['scan','ped','stats','admin'])$('#t-'+t).classList.toggle('hide',t!=='scan');try{localStorage.removeItem('fyp-ses')}catch(x){}}
 function renderLogin(){
   $('#login').classList.toggle('hide',!!me);$('#logout').classList.toggle('hide',!me);
   if(me)return;
@@ -938,7 +957,12 @@ function renderLogin(){
   const us=Object.entries(S.u).filter(([,u])=>u.activo!==false).sort((a,b)=>String(a[1].nombre).localeCompare(String(b[1].nombre)));
   sel.innerHTML=us.map(([id,u])=>`<option value="${esc(id)}">${esc(u.nombre)}</option>`).join('')+'<option value="admin">Administrador</option>';
   if([...sel.options].some(o=>o.value===cur))sel.value=cur;
-  $('#lMsg').textContent=us.length?'':'Todavía no hay usuarios: entrá como Administrador y crealos en Admin → Usuarios.';
+  $('#lMsg').textContent=us.length?'':
+    stNow==='cfg'?'⚠ La app no está conectada a Supabase: completá config.js con tu Project URL y tu clave pública y volvé a subirlo a GitHub.'
+    :stNow==='err'?(/fyp_docs|relation|does not exist|schema cache/i.test(lastErr)?'⚠ Supabase responde pero falta la tabla de la app: corré supabase.sql en el SQL Editor.':/api key|apikey|jwt|401|unauthor/i.test(lastErr)?'⚠ La clave de config.js no es válida: copiá de nuevo la clave pública (anon o publishable).':'⚠ No se pudo conectar con Supabase: '+lastErr)
+    :stNow==='sync'?'Cargando usuarios…'
+    :stNow==='slow'?'Sin internet: conectate para ver los usuarios.'
+    :'Conectado a Supabase, pero todavía no hay usuarios: corré datos-iniciales.sql en el SQL Editor, o entrá como Administrador y crealos en Admin → Usuarios.';
 }
 function applyAccess(){
   const show={scan:can('tomar'),ped:isAdmin(),stats:isAdmin()||can('stats'),admin:!!(me&&me.admin)||unlocked};
@@ -952,7 +976,7 @@ $('#loginF').addEventListener('submit',e=>{
   if(id==='admin'){if(p===ADMIN_PIN)m={id:'admin',nombre:'Administrador',admin:true}}
   else{const u=S.u[id];if(u&&u.activo!==false&&u.pin===hpin(p))m={id,nombre:u.nombre}}
   if(!m){beep(false);toast('PIN incorrecto');return}
-  me=m;unlocked=!!m.admin;try{localStorage.setItem('fyp-ses',JSON.stringify({day:today(),me}))}catch(x){}
+  me=m;unlocked=!!m.admin;setTimeout(()=>trackMe(),0);try{localStorage.setItem('fyp-ses',JSON.stringify({day:today(),me}))}catch(x){}
   if(!can('tomar')&&!can('stats')&&!m.admin)toast('Tu usuario no tiene permisos. Pedíselos al administrador.');
   render();setTimeout(focusScan,80);
 });
@@ -1163,6 +1187,7 @@ function renderPanel(){
     <button type="button" class="dark" data-gost>Ver eficiencia por empleado →</button>
     <div class="card"><h3>Pendiente por proveedor (pares)</h3>${bars(byP,'Nada pendiente.')}</div>
     <div class="card"><h3>Tomas por sucursal este mes</h3>${bars(byS,'Todavía no hay tomas este mes.')}</div>
+    <div class="card"><h3>En línea ahora</h3>${onlinePeople.length?onlinePeople.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre)).map(x=>`<div class="who"><span class="sdot g"></span><span><b>${esc(x.nombre)}</b><br><small class="mut">${esc(x.suc||'')} · desde las ${esc(new Date(x.desde).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}))}</small></span></div>`).join(''):'<p class="mut" style="margin:0">Nadie más conectado en este momento.</p>'}</div>
     <div class="card"><h3>Última actividad</h3>${H.slice(0,5).map(hrow).join('')||'<p class="mut" style="margin:0">Todavía no hay tomas enviadas.</p>'}</div>
     ${demoOn?'<p class="mut" style="margin:0">Usando artículos de prueba.</p>':''}`;
   const T=timed().filter(h=>!heroSel||h.sucursal===heroSel).filter(inPer);countUp($('#cntUp'),T.reduce((s,h)=>s+ahorro(h),0));panelAnim=false;
@@ -1172,6 +1197,12 @@ document.querySelectorAll('.subnav button').forEach(b=>b.addEventListener('click
   atab=b.dataset.a;panelAnim=true;shown=null;document.querySelectorAll('.subnav button').forEach(x=>x.setAttribute('aria-current',x===b));
   for(const a of ['panel','arts','users','hist'])$('#a-'+a).classList.toggle('hide',a!==atab);renderAdmin();
 }));
+
+/* ---------- modo claro / oscuro ---------- */
+const curTheme=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+function themeBtn(){const d=curTheme()==='dark';$('#theme').textContent=d?'☀ Claro':'☾ Oscuro';$('#theme').setAttribute('aria-label',d?'Pasar a modo claro':'Pasar a modo oscuro')}
+$('#theme').addEventListener('click',()=>{const n=curTheme()==='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('fyp-theme',n)}catch(e){}themeBtn();toast(n==='dark'?'Modo oscuro':'Modo claro')});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeBtn);themeBtn();
 
 /* ---------- varios ---------- */
 let tt;function toast(m){let el=$('.toast');if(!el){el=document.createElement('div');el.className='toast';el.setAttribute('role','status');document.body.append(el)}el.textContent=m;clearTimeout(tt);tt=setTimeout(()=>el.remove(),3200)}
